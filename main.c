@@ -168,3 +168,41 @@ void ClonaPalabras(char* szPalabraLeida, char szPalabrasSugeridas[][TAMTOKEN], i
         }
     }
 }
+void ListaCandidatas(char szPalabrasSugeridas[][TAMTOKEN], int iNumSugeridas,
+    char szPalabras[][TAMTOKEN], int iEstadisticas[],
+    int iNumElementos, char szListaFinal[][TAMTOKEN],
+    int iPeso[], int& iNumLista) {
+    
+    iNumLista = 0;
+    
+    for (int i = 0; i < iNumSugeridas; i++) {
+        if (!EsPalabraValida(szPalabrasSugeridas[i])) {
+            continue;
+        }
+        
+        for (int j = 0; j < iNumElementos; j++) {
+            if (strcmp(szPalabrasSugeridas[i], szPalabras[j]) == 0) {
+                strcpy_s(szListaFinal[iNumLista], szPalabrasSugeridas[i]);
+                iPeso[iNumLista] = iEstadisticas[j];
+                iNumLista++;
+                break;
+            }
+        }
+    }
+    
+    // Ordenar por peso (frecuencia)
+    for (int i = 0; i < iNumLista - 1; i++) {
+        for (int j = 0; j < iNumLista - i - 1; j++) {
+            if (iPeso[j] < iPeso[j + 1]) {
+                char tempPalabra[TAMTOKEN];
+                strcpy_s(tempPalabra, szListaFinal[j]);
+                strcpy_s(szListaFinal[j], szListaFinal[j + 1]);
+                strcpy_s(szListaFinal[j + 1], tempPalabra);
+                
+                int tempPeso = iPeso[j];
+                iPeso[j] = iPeso[j + 1];
+                iPeso[j + 1] = tempPeso;
+            }
+        }
+    }
+}
