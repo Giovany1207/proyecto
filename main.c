@@ -84,3 +84,38 @@ void Diccionario(char* szNombre, char szPalabras[][TAMTOKEN],
     fclose(archivo);
     iNumElementos = contador;
 }
+void ClonaPalabras(char* szPalabraLeida, char szPalabrasSugeridas[][TAMTOKEN], int& iNumSugeridas) {
+    char palabrabuena[TAMTOKEN];
+    
+    strcpy_s(palabrabuena, TAMTOKEN, szPalabraLeida);
+    LimpiaPalabra(palabrabuena);
+    
+    if (palabrabuena[0] == '\0') {
+        iNumSugeridas = 0;
+        return;
+    }
+    
+    int longitud = strlen(palabrabuena);
+    iNumSugeridas = 0;
+    
+    if (longitud >= TAMTOKEN || longitud <= 0) {
+        iNumSugeridas = 0;
+        return;
+    }
+    
+    // Generar sugerencias por intercambio de letras adyacentes
+    for (int i = 0; i < longitud - 1 && iNumSugeridas < MAX_RECO; i++) {
+        if (palabrabuena[i] != palabrabuena[i + 1]) {
+            char candidata[TAMTOKEN];
+            strcpy_s(candidata, TAMTOKEN, palabrabuena);
+            char temp = candidata[i];
+            candidata[i] = candidata[i + 1];
+            candidata[i + 1] = temp;
+            
+            if (EsPalabraValida(candidata)) {
+                strcpy_s(szPalabrasSugeridas[iNumSugeridas], TAMTOKEN, candidata);
+                iNumSugeridas++;
+            }
+        }
+    }
+}
