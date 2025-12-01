@@ -119,3 +119,52 @@ void ClonaPalabras(char* szPalabraLeida, char szPalabrasSugeridas[][TAMTOKEN], i
         }
     }
 }
+// Generar sugerencias por inserción de letras
+    for (int i = 0; i <= longitud && iNumSugeridas < MAX_RECO; i++) {
+        for (int k = 0; k < TAM_ABECEDARIO && iNumSugeridas < MAX_RECO; k++) {
+            char candidata[TAMTOKEN] = "";
+            
+            if (i > 0) {
+                strncpy_s(candidata, TAMTOKEN, palabrabuena, i);
+            }
+            
+            candidata[i] = ABECEDARIO[k];
+            
+            if (i < longitud) {
+                strcat_s(candidata, TAMTOKEN, palabrabuena + i);
+            }
+            
+            if (EsPalabraValida(candidata)) {
+                strcpy_s(szPalabrasSugeridas[iNumSugeridas], TAMTOKEN, candidata);
+                iNumSugeridas++;
+            }
+        }
+    }
+    
+    // Eliminar duplicados
+    for (int i = 0; i < iNumSugeridas - 1; i++) {
+        for (int j = i + 1; j < iNumSugeridas; j++) {
+            if (strcmp(szPalabrasSugeridas[i], szPalabrasSugeridas[j]) == 0) {
+                for (int k = j; k < iNumSugeridas - 1; k++) {
+                    strcpy_s(szPalabrasSugeridas[k], TAMTOKEN, szPalabrasSugeridas[k + 1]);
+                }
+                iNumSugeridas--;
+                j--;
+            }
+        }
+    }
+    
+    // Ordenar alfabéticamente
+    if (iNumSugeridas > 1) {
+        for (int i = 0; i < iNumSugeridas - 1; i++) {
+            for (int j = 0; j < iNumSugeridas - i - 1; j++) {
+                if (strcmp(szPalabrasSugeridas[j], szPalabrasSugeridas[j + 1]) > 0) {
+                    char temp[TAMTOKEN];
+                    strcpy_s(temp, TAMTOKEN, szPalabrasSugeridas[j]);
+                    strcpy_s(szPalabrasSugeridas[j], TAMTOKEN, szPalabrasSugeridas[j + 1]);
+                    strcpy_s(szPalabrasSugeridas[j + 1], TAMTOKEN, temp);
+                }
+            }
+        }
+    }
+}
